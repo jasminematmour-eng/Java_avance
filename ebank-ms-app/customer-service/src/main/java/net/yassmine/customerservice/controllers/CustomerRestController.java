@@ -28,4 +28,9 @@ public class CustomerRestController {
     public Customer saveCustomer(@RequestBody Customer customer){
         return customerService.saveCustomer(customer);
     }
+
+    @GetMapping("/")
+    public String home() {
+        return "Customer Service is running!";
+    }
 }
