@@ -1,0 +1,32 @@
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">E-Bank</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+            aria-label="Ouvrir le menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/accounts" routerLinkActive="active">
+            <i class="bi bi-bank"></i> Comptes
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/bot" routerLinkActive="active">
+            <i class="bi bi-chat-dots"></i> Chatbot
+          </a>
+        </li>
+      </ul>
+      @if (loading.isLoading()) {
+        <div class="spinner-border spinner-border-sm text-light" role="status">
+          <span class="visually-hidden">Chargement</span>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <router-outlet />
+</main>
