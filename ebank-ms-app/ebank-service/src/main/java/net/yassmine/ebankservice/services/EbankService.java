@@ -24,6 +24,10 @@ public class EbankService {
 
     }
 
+    public List<BankAccount> getAccountsByCustomerId(Long customerId){
+        return accountRepository.findByCustomerId(customerId);
+    }
+
     public BankAccount getBankAccountById(String id){
         BankAccount bankAccount = accountRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("Account not found"));
