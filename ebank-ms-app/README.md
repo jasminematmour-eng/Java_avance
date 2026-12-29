@@ -1,12 +1,16 @@
 # ebank-ms-app
 
-Application bancaire en microservices avec un agent IA (Spring AI) qui répond aux questions sur les clients et les comptes, via une API REST, Discord et Telegram. L’agent accède aux données avec le protocole MCP.
+Application bancaire en microservices avec un agent IA (Spring AI) qui répond aux questions sur les clients et les comptes, via une interface web Angular, une API REST, Discord et Telegram. L’agent accède aux données avec le protocole MCP.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[Utilisateur] -->|REST, Discord, Telegram| B[ebank-bot :8058]
+    U[Utilisateur] --> A[angular-front :4200]
+    A -->|HTTP, streaming| G[gateway-service :9999]
+    G --> B[ebank-bot :8058]
+    G --> E
+    U -->|Discord, Telegram| B
     B -->|LLM| O[OpenAI]
     B -->|MCP| E[ebank-service :8057]
     B -->|MCP| C[customer-service :8056]
@@ -19,16 +23,18 @@ flowchart LR
 | customer-service | 8056 | Gestion des clients, serveur MCP |
 | ebank-service | 8057 | Gestion des comptes, serveur MCP |
 | ebank-bot | 8058 | Agent IA, client MCP, bots Discord et Telegram |
-| gateway-service | 9999 | Passerelle (facultative pour le bot) |
+| gateway-service | 9999 | Passerelle et CORS |
+| angular-front | 4200 | Interface web : comptes et chatbot |
 
 ## Technologies
 
-Java 21, Spring Boot 4.0.10, Spring Cloud 2025.1.5, Spring AI 2.0.3, Eureka, OpenFeign, Resilience4j, Spring Data JPA, H2, JDA 6.7.0, TelegramBots 10.0.0, Maven.
+Java 21, Spring Boot 4.0.10, Spring Cloud 2025.1.5, Spring AI 2.0.3, Eureka, OpenFeign, Resilience4j, Spring Data JPA, H2, JDA 6.7.0, TelegramBots 10.0.0, Maven, Angular 21, Bootstrap 5, ngx-markdown.
 
 ## Prérequis
 
 - JDK 21 et Maven (ou IntelliJ IDEA)
 - Une clé API OpenAI
+- Node.js 22 et npm
 - Un bot Discord, avec **Message Content Intent** activé, invité sur un serveur
 - Un bot Telegram créé avec @BotFather
 
@@ -52,7 +58,7 @@ Démarrer les services dans cet ordre, en attendant que chacun soit prêt :
 2. `customer-service`
 3. `ebank-service`
 4. `ebank-bot`
-5. `gateway-service` (facultatif)
+5. `gateway-service` (obligatoire pour l’interface web)
 
 Dans IntelliJ, lancer la classe `...Application` de chaque module. En ligne de commande, depuis le dossier d’un service :
 
@@ -60,7 +66,23 @@ Dans IntelliJ, lancer la classe `...Application` de chaque module. En ligne de c
 mvn spring-boot:run
 ```
 
-## Utilisation
+Puis lancer l’interface web :
+
+```bash
+cd angular-front
+npm install --legacy-peer-deps
+npm start
+```
+
+## Interface web
+
+Ouvrir http://localhost:4200.
+
+- **Comptes** : liste des comptes, chargée via la passerelle.
+- **Chatbot** : question à l’agent, avec réponse en streaming ou en une seule fois, affichée en Markdown.
+- Un indicateur de chargement global s’affiche pendant les requêtes (intercepteur HTTP et Signal Angular).
+
+## Utilisation de l’API
 
 | Action | Adresse |
 |---|---|
@@ -68,9 +90,10 @@ mvn spring-boot:run
 | Liste des clients | http://localhost:8056/customers |
 | Liste des comptes | http://localhost:8057/accounts |
 | Question à l’agent | http://localhost:8058/chat?query=Liste%20des%20comptes |
+| Question en streaming | http://localhost:8058/chatStream?query=Liste%20des%20comptes |
 | Swagger | `/swagger-ui.html` sur les ports 8056, 8057 et 8058 |
-| Console H2 des comptes | http://localhost:8057/h2-console (URL JDBC : `jdbc:h2:mem:ebankdb`) |
-| Via la passerelle | http://localhost:9999/CUSTOMER-SERVICE/customers |
+| Comptes via la passerelle | http://localhost:9999/EBANK-SERVICE/accounts |
+| Clients via la passerelle | http://localhost:9999/CUSTOMER-SERVICE/customers |
 
 Sur Discord ou Telegram, envoyer un message au bot, par exemple « Quels sont les comptes du client 1 ? ».
 
@@ -96,4 +119,6 @@ Au démarrage, 3 clients sont créés (yassmine, salma, salah), ainsi que 5 comp
 | `Could not resolve placeholder` | Une variable d’environnement manque |
 | Le bot Discord ne répond pas | Activer Message Content Intent et vérifier les permissions |
 | Erreur 401 d’OpenAI | Vérifier la clé API |
+| Erreur sur la page Comptes ou Chatbot | Vérifier que la passerelle et les services sont démarrés |
+| `npm install` échoue | Ajouter l’option `--legacy-peer-deps` |
 | Port déjà utilisé | Arrêter l’ancienne instance |
