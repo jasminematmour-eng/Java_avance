@@ -97,3 +97,4 @@ Au démarrage, 3 clients sont créés (yassmine, salma, salah), ainsi que 5 comp
 | Le bot Discord ne répond pas | Activer Message Content Intent et vérifier les permissions |
 | Erreur 401 d’OpenAI | Vérifier la clé API |
 | Port déjà utilisé | Arrêter l’ancienne instance |
+
